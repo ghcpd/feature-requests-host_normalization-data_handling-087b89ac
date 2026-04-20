@@ -462,9 +462,12 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         elif host.startswith(("*", ".")):
             raise InvalidURL("URL has an invalid label.")
 
-        # Normalize host to lowercase per RFC 3986 Section 3.2.2:
-        # the host sub-component is case-insensitive.
-        host = host.lower()
+        # Normalize ordinary hosts to lowercase per RFC 3986 Section 3.2.2.
+        # Percent-escaped hosts can be adapter-specific opaque data (e.g.
+        # requests-unixsocket uses the encoded socket path as the "host"), so
+        # preserve their original casing.
+        if "%" not in host:
+            host = host.lower()
 
         # Carefully reconstruct the network location
         netloc = auth or ""
