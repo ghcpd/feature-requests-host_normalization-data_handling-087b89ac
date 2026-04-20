@@ -6,6 +6,7 @@ This module contains the primary objects that power Requests.
 """
 
 import datetime
+import re
 
 # Import encoding now, to avoid implicit import later.
 # Implicit import within threads may cause LookupError when standard library is in a ZIP,
@@ -464,7 +465,13 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
 
         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
         # the host sub-component is case-insensitive.
-        host = host.lower()
+        # Preserve the case of percent-encoded hex digits so that adapters
+        # for non-standard schemes (e.g. http+unix://) can match on them.
+        host = re.sub(
+            r"(%[0-9A-Fa-f]{2})|([^%]+)",
+            lambda m: m.group(1) if m.group(1) else m.group(2).lower(),
+            host,
+        )
 
         # Carefully reconstruct the network location
         netloc = auth or ""
