@@ -1,0 +1,585 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `cb7c3aa5-c1df-443a-8586-de8e8b7e9167`  
+> - **Started:** 4/20/2026, 7:42:45 AM  
+> - **Duration:** 2m 8s  
+> - **Exported:** 4/20/2026, 7:44:53 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_bdb06f3d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_bdb06f3d.txt.**
+
+/tmp/prompt_bdb06f3d.txt
+
+<details>
+<summary>60 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo  (read & edit files here)
+8. - Docker container: bugbash-89cfc13e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unix socket URLs get corrupted after upgrading
+12. 
+13. Hi, I just upgraded requests to the latest version and my application that connects to a Docker daemon via Unix sockets is completely broken.
+14. 
+15. I'm using `requests-unixsocket` adapter with URLs like `http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json` and after the upgrade, the URL that gets sent is different from what I pass in. The percent-encoded slashes in the socket path are getting mangled somehow — the letters in the encoded characters are being changed to lowercase (like `%2F` becoming `%2f`).
+16. 
+17. This might seem like a minor cosmetic thing but it's actually breaking my Unix socket connections because the adapter that handles `http+unix://` URLs relies on extracting the socket path from the URL, and the casing change is throwing off the comparison/lookup.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04. I haven't changed anything else in my environment — just did `pip install --upgrade requests` and suddenly my Docker API wrapper stopped working. My code looks roughly like:
+20. 
+21. ```python
+22. import requests
+23. session = requests.Session()
+24. # with unix socket adapter mounted
+25. resp = session.get('http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json')
+26. ```
+27. 
+28. The prepared request URL used to preserve the original casing of the percent-encoded characters but now it lowercases them. I checked and `%2F` and `%2f` should technically be equivalent in URLs, but the socket adapter doesn't seem to handle the lowercase version properly.
+29. 
+30. Could this be related to some URL normalization change? Or maybe a new version of urllib3 is doing something different? I'm not sure where the conversion is happening. Everything was working fine before the upgrade.
+31. 
+32. This is blocking my deployment — any help would be appreciated!
+33. 
+34. ## Setup (if needed)
+35. ```bash
+36. docker exec bugbash-89cfc13e bash -c "cd /repo && pip install -e ."
+37. ```
+38. 
+39. ## Testing
+40. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo are immediately visible
+41. in the container. No sync step is needed.
+42. ```bash
+43. docker exec bugbash-89cfc13e bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+44. ```
+45. 
+46. ## Workflow
+47. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo.
+48.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo.
+51. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+52.    docker exec bugbash-89cfc13e bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+53. 5. **Iterate** until all tests pass.
+54. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo && git diff` to output the final patch.
+55. 
+56. IMPORTANT:
+57. - Only modify files necessary to fix the bug.
+58. - Do NOT refactor or change unrelated code.
+59. - Ensure ALL existing tests still pass.
+60.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src
+
+```
+requests
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests
+
+<details>
+<summary>18 lines</summary>
+
+```
+__init__.py
+__version__.py
+_internal_utils.py
+adapters.py
+api.py
+auth.py
+certs.py
+compat.py
+cookies.py
+exceptions.py
+help.py
+hooks.py
+models.py
+packages.py
+sessions.py
+status_codes.py
+structures.py
+utils.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests**
+
+"def prepare_url" (/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests)
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py:416:    def prepare_url(self, url, params):
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py (lines 416-530)
+
+<details>
+<summary>115 lines</summary>
+
+```
+416.     def prepare_url(self, url, params):
+417.         """Prepares the given HTTP URL."""
+418.         #: Accept objects that have string representations.
+419.         #: We're unable to blindly call unicode/str functions
+420.         #: as this will include the bytestring indicator (b'')
+421.         #: on python 3.x.
+422.         #: https://github.com/psf/requests/pull/2238
+423.         if isinstance(url, bytes):
+424.             url = url.decode("utf8")
+425.         else:
+426.             url = str(url)
+427. 
+428.         # Remove leading whitespaces from url
+429.         url = url.lstrip()
+430. 
+431.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+432.         # `data` etc to work around exceptions from `url_parse`, which
+433.         # handles RFC 3986 only.
+434.         if ":" in url and not url.lower().startswith("http"):
+435.             self.url = url
+436.             return
+437. 
+438.         # Support for unicode domain names and paths.
+439.         try:
+440.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+441.         except LocationParseError as e:
+442.             raise InvalidURL(*e.args)
+443. 
+444.         if not scheme:
+445.             raise MissingSchema(
+446.                 f"Invalid URL {url!r}: No scheme supplied. "
+447.                 f"Perhaps you meant https://{url}?"
+448.             )
+449. 
+450.         if not host:
+451.             raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+452. 
+453.         # In general, we want to try IDNA encoding the hostname if the string contains
+454.         # non-ASCII characters. This allows users to automatically get the correct IDNA
+455.         # behaviour. For strings containing only ASCII characters, we need to also verify
+456.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+457.         if not unicode_is_ascii(host):
+458.             try:
+459.                 host = self._get_idna_encoded_host(host)
+460.             except UnicodeError:
+461.                 raise InvalidURL("URL has an invalid label.")
+462.         elif host.startswith(("*", ".")):
+463.             raise InvalidURL("URL has an invalid label.")
+464. 
+465.         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+466.         # the host sub-component is case-insensitive.
+467.         host = host.lower()
+468. 
+469.         # Carefully reconstruct the network location
+470.         netloc = auth or ""
+471.         if netloc:
+472.             netloc += "@"
+473.         netloc += host
+474.         if port:
+475.             netloc += f":{port}"
+476. 
+477.         # Bare domains aren't valid URLs.
+478.         if not path:
+479.             path = "/"
+480. 
+481.         if isinstance(params, (str, bytes)):
+482.             params = to_native_string(params)
+483. 
+484.         enc_params = self._encode_params(params)
+485.         if enc_params:
+486.             if query:
+487.                 query = f"{query}&{enc_params}"
+488.             else:
+489.                 query = enc_params
+490. 
+491.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+492.         self.url = url
+493. 
+494.     def prepare_headers(self, headers):
+495.         """Prepares the given HTTP headers."""
+496. 
+497.         self.headers = CaseInsensitiveDict()
+498.         if headers:
+499.             for header in headers.items():
+500.                 # Raise exception on invalid header value.
+501.                 check_header_validity(header)
+502.                 name, value = header
+503.                 self.headers[to_native_string(name)] = value
+504. 
+505.     def prepare_body(self, data, files, json=None):
+506.         """Prepares the given HTTP body data."""
+507. 
+508.         # Check if file, fo, generator, iterator.
+509.         # If not, run through normal process.
+510. 
+511.         # Nottin' on you.
+512.         body = None
+513.         content_type = None
+514. 
+515.         if not data and json is not None:
+516.             # urllib3 requires a bytes-like body. Python 2's json.dumps
+517.             # provides this natively, but Python 3 gives a Unicode string.
+518.             # Include charset in Content-Type per RFC 8259 since we
+519.             # explicitly encode the body as UTF-8.
+520.             content_type = format_content_type(
+521.                 "application/json", charset="utf-8"
+522.             )
+523. 
+524.             try:
+525.                 body = complexjson.dumps(json, allow_nan=False)
+526.             except ValueError as ve:
+527.                 raise InvalidJSONError(ve, request=self)
+528. 
+529.             if not isinstance(body, bytes):
+530.                 body = body.encode("utf-8")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+Now I can see the issue. On line 467, `host = host.lower()` converts percent-encoded characters like `%2F` to `%2f`, which breaks Unix socket adapters. Let me implement a fix that preserves percent-encoding case while still lowercasing the actual host characters.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py (lines 1-30)
+
+<details>
+<summary>30 lines</summary>
+
+```
+1. """
+2. requests.models
+3. ~~~~~~~~~~~~~~~
+4. 
+5. This module contains the primary objects that power Requests.
+6. """
+7. 
+8. import datetime
+9. 
+10. # Import encoding now, to avoid implicit import later.
+11. # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+12. # such as in Embedded Python. See https://github.com/psf/requests/issues/3578.
+13. import encodings.idna  # noqa: F401
+14. from io import UnsupportedOperation
+15. 
+16. from urllib3.exceptions import (
+17.     DecodeError,
+18.     LocationParseError,
+19.     ProtocolError,
+20.     ReadTimeoutError,
+21.     SSLError,
+22. )
+23. from urllib3.fields import RequestField
+24. from urllib3.filepost import encode_multipart_formdata
+25. from urllib3.util import parse_url
+26. 
+27. from ._internal_utils import to_native_string, unicode_is_ascii
+28. from .auth import HTTPBasicAuth
+29. from .compat import (
+30.     Callable,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py
+
+```
+File /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+Now replace the `host.lower()` call with a version that preserves percent-encoding case:
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py
+
+```
+File /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo/src/requests/models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `bash`
+
+**Run specified tests**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo && docker exec bugbash-89cfc13e bash -c "cd /repo && python3 -m pytest 'tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value]' 'tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value]' 'tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0]' 'tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1]' -xvs"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] PASSED
+
+============================== 4 passed in 0.33s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### 💬 Copilot
+
+All 4 tests pass. Let me also run the full test suite to make sure nothing else breaks:
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo && docker exec bugbash-89cfc13e bash -c "cd /repo && python3 -m pytest tests/test_requests.py -x --timeout=120 -q" 2>&1
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=120
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 4>
+```
+
+
+---
+
+<sub>⏱️ 1m 58s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo && docker exec bugbash-89cfc13e bash -c "cd /repo && python3 -m pytest tests/test_requests.py -x -q" 2>&1
+
+<details>
+<summary>33 lines</summary>
+
+```
+........................................................................ [ 21%]
+.................................................spytest-httpbin server hit an exception serving request: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1017)
+attempting to ignore so the rest of the tests can run
+...................... [ 42%]
+........................................................................ [ 63%]
+.......................x................................................ [ 85%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (42) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'int'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+336 passed, 1 skipped, 1 xfailed, 12 warnings in 39.25s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### 💬 Copilot
+
+All 336 tests pass. Let me output the final diff:
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-opus-4.6_81e6akmt/repo && git diff
+
+<details>
+<summary>24 lines</summary>
+
+```diff
+diff --git a/src/requests/models.py b/src/requests/models.py
+index 12052d4..2f40902 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -6,6 +6,7 @@ This module contains the primary objects that power Requests.
+ """
+ 
+ import datetime
++import re
+ 
+ # Import encoding now, to avoid implicit import later.
+ # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+@@ -464,7 +465,13 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+ 
+         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+         # the host sub-component is case-insensitive.
+-        host = host.lower()
++        # Preserve the case of percent-encoded hex digits so that adapters
++        # for non-standard schemes (e.g. http+unix://) can match on them.
++        host = re.sub(
++            r"(%[0-9A-Fa-f]{2})|([^%]+)",
++            lambda m: m.group(1) if m.group(1) else m.group(2).lower(),
++            host,
++        )
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ""
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 8s</sub>
+
+### 💬 Copilot
+
+**Fix:** The `host.lower()` call in `prepare_url()` was converting percent-encoded hex digits (e.g., `%2F` → `%2f`), which breaks adapters like `requests-unixsocket` that rely on the original casing.
+
+The fix uses `re.sub` to lowercase only the non-percent-encoded portions of the host, preserving the case of `%XX` sequences. All 336 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
