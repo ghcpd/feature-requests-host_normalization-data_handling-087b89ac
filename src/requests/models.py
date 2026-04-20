@@ -6,6 +6,7 @@ This module contains the primary objects that power Requests.
 """
 
 import datetime
+import re
 
 # Import encoding now, to avoid implicit import later.
 # Implicit import within threads may cause LookupError when standard library is in a ZIP,
@@ -413,6 +414,14 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
             raise UnicodeError
         return host
 
+    @staticmethod
+    def _normalize_host(host):
+        """Lowercase a host name while preserving percent-escape casing."""
+        return "".join(
+            part.lower() if not part.startswith("%") else part
+            for part in re.split(r"(%[A-Fa-f0-9]{2})", host)
+        )
+
     def prepare_url(self, url, params):
         """Prepares the given HTTP URL."""
         #: Accept objects that have string representations.
@@ -462,9 +471,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         elif host.startswith(("*", ".")):
             raise InvalidURL("URL has an invalid label.")
 
-        # Normalize host to lowercase per RFC 3986 Section 3.2.2:
-        # the host sub-component is case-insensitive.
-        host = host.lower()
+        # Normalize the hostname to lowercase per RFC 3986 Section 3.2.2.
+        # Preserve percent-escape casing so nonstandard schemes such as
+        # http+unix://%2Fpath keep their adapter-visible socket path intact.
+        host = self._normalize_host(host)
 
         # Carefully reconstruct the network location
         netloc = auth or ""
