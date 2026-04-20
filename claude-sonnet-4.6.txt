@@ -1,0 +1,551 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `5cc04495-0053-40da-a989-1aa912c35cb0`  
+> - **Started:** 4/20/2026, 7:42:45 AM  
+> - **Duration:** 2m 37s  
+> - **Exported:** 4/20/2026, 7:45:23 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e11af09d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e11af09d.txt.**
+
+/tmp/prompt_e11af09d.txt
+
+<details>
+<summary>60 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo  (read & edit files here)
+8. - Docker container: bugbash-e1ffaba5  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unix socket URLs get corrupted after upgrading
+12. 
+13. Hi, I just upgraded requests to the latest version and my application that connects to a Docker daemon via Unix sockets is completely broken.
+14. 
+15. I'm using `requests-unixsocket` adapter with URLs like `http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json` and after the upgrade, the URL that gets sent is different from what I pass in. The percent-encoded slashes in the socket path are getting mangled somehow — the letters in the encoded characters are being changed to lowercase (like `%2F` becoming `%2f`).
+16. 
+17. This might seem like a minor cosmetic thing but it's actually breaking my Unix socket connections because the adapter that handles `http+unix://` URLs relies on extracting the socket path from the URL, and the casing change is throwing off the comparison/lookup.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04. I haven't changed anything else in my environment — just did `pip install --upgrade requests` and suddenly my Docker API wrapper stopped working. My code looks roughly like:
+20. 
+21. ```python
+22. import requests
+23. session = requests.Session()
+24. # with unix socket adapter mounted
+25. resp = session.get('http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json')
+26. ```
+27. 
+28. The prepared request URL used to preserve the original casing of the percent-encoded characters but now it lowercases them. I checked and `%2F` and `%2f` should technically be equivalent in URLs, but the socket adapter doesn't seem to handle the lowercase version properly.
+29. 
+30. Could this be related to some URL normalization change? Or maybe a new version of urllib3 is doing something different? I'm not sure where the conversion is happening. Everything was working fine before the upgrade.
+31. 
+32. This is blocking my deployment — any help would be appreciated!
+33. 
+34. ## Setup (if needed)
+35. ```bash
+36. docker exec bugbash-e1ffaba5 bash -c "cd /repo && pip install -e ."
+37. ```
+38. 
+39. ## Testing
+40. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo are immediately visible
+41. in the container. No sync step is needed.
+42. ```bash
+43. docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+44. ```
+45. 
+46. ## Workflow
+47. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo.
+48.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo.
+51. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+52.    docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+53. 5. **Iterate** until all tests pass.
+54. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo && git diff` to output the final patch.
+55. 
+56. IMPORTANT:
+57. - Only modify files necessary to fix the bug.
+58. - Do NOT refactor or change unrelated code.
+59. - Ensure ALL existing tests still pass.
+60.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src
+
+```
+requests
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo**
+
+"src/requests/*.py" in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/utils.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/hooks.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/packages.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/compat.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/help.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/auth.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/_internal_utils.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/__init__.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/adapters.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/sessions.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/structures.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/__version__.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/cookies.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/exceptions.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/api.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/certs.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/status_codes.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py**
+
+"prepare_url|netloc|host|lower\(\)" (/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py)
+
+<details>
+<summary>23 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:374:        self.prepare_url(url, params)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:407:    def _get_idna_encoded_host(host):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:411:            host = idna.encode(host, uts46=True).decode("utf-8")
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:414:        return host
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:416:    def prepare_url(self, url, params):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:434:        if ":" in url and not url.lower().startswith("http"):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:440:            scheme, auth, host, port, path, query, fragment = parse_url(url)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:450:        if not host:
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:451:            raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:453:        # In general, we want to try IDNA encoding the hostname if the string contains
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:456:        # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:457:        if not unicode_is_ascii(host):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:459:                host = self._get_idna_encoded_host(host)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:462:        elif host.startswith(("*", ".")):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:465:        # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:466:        # the host sub-component is case-insensitive.
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:467:        host = host.lower()
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:470:        netloc = auth or ""
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:471:        if netloc:
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:472:            netloc += "@"
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:473:        netloc += host
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:475:            netloc += f":{port}"
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:491:        url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py (lines 416-495)
+
+<details>
+<summary>80 lines</summary>
+
+```
+416.     def prepare_url(self, url, params):
+417.         """Prepares the given HTTP URL."""
+418.         #: Accept objects that have string representations.
+419.         #: We're unable to blindly call unicode/str functions
+420.         #: as this will include the bytestring indicator (b'')
+421.         #: on python 3.x.
+422.         #: https://github.com/psf/requests/pull/2238
+423.         if isinstance(url, bytes):
+424.             url = url.decode("utf8")
+425.         else:
+426.             url = str(url)
+427. 
+428.         # Remove leading whitespaces from url
+429.         url = url.lstrip()
+430. 
+431.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+432.         # `data` etc to work around exceptions from `url_parse`, which
+433.         # handles RFC 3986 only.
+434.         if ":" in url and not url.lower().startswith("http"):
+435.             self.url = url
+436.             return
+437. 
+438.         # Support for unicode domain names and paths.
+439.         try:
+440.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+441.         except LocationParseError as e:
+442.             raise InvalidURL(*e.args)
+443. 
+444.         if not scheme:
+445.             raise MissingSchema(
+446.                 f"Invalid URL {url!r}: No scheme supplied. "
+447.                 f"Perhaps you meant https://{url}?"
+448.             )
+449. 
+450.         if not host:
+451.             raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+452. 
+453.         # In general, we want to try IDNA encoding the hostname if the string contains
+454.         # non-ASCII characters. This allows users to automatically get the correct IDNA
+455.         # behaviour. For strings containing only ASCII characters, we need to also verify
+456.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+457.         if not unicode_is_ascii(host):
+458.             try:
+459.                 host = self._get_idna_encoded_host(host)
+460.             except UnicodeError:
+461.                 raise InvalidURL("URL has an invalid label.")
+462.         elif host.startswith(("*", ".")):
+463.             raise InvalidURL("URL has an invalid label.")
+464. 
+465.         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+466.         # the host sub-component is case-insensitive.
+467.         host = host.lower()
+468. 
+469.         # Carefully reconstruct the network location
+470.         netloc = auth or ""
+471.         if netloc:
+472.             netloc += "@"
+473.         netloc += host
+474.         if port:
+475.             netloc += f":{port}"
+476. 
+477.         # Bare domains aren't valid URLs.
+478.         if not path:
+479.             path = "/"
+480. 
+481.         if isinstance(params, (str, bytes)):
+482.             params = to_native_string(params)
+483. 
+484.         enc_params = self._encode_params(params)
+485.         if enc_params:
+486.             if query:
+487.                 query = f"{query}&{enc_params}"
+488.             else:
+489.                 query = enc_params
+490. 
+491.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+492.         self.url = url
+493. 
+494.     def prepare_headers(self, headers):
+495.         """Prepares the given HTTP headers."""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py**
+
+"^import" (/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py)
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:8:import datetime
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py:13:import encodings.idna  # noqa: F401
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py (lines 1-25)
+
+<details>
+<summary>25 lines</summary>
+
+```
+1. """
+2. requests.models
+3. ~~~~~~~~~~~~~~~
+4. 
+5. This module contains the primary objects that power Requests.
+6. """
+7. 
+8. import datetime
+9. 
+10. # Import encoding now, to avoid implicit import later.
+11. # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+12. # such as in Embedded Python. See https://github.com/psf/requests/issues/3578.
+13. import encodings.idna  # noqa: F401
+14. from io import UnsupportedOperation
+15. 
+16. from urllib3.exceptions import (
+17.     DecodeError,
+18.     LocationParseError,
+19.     ProtocolError,
+20.     ReadTimeoutError,
+21.     SSLError,
+22. )
+23. from urllib3.fields import RequestField
+24. from urllib3.filepost import encode_multipart_formdata
+25. from urllib3.util import parse_url
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### 💬 Copilot
+
+The bug is on line 467: `host = host.lower()` lowercases the entire host including the hex digits in percent-encoded sequences like `%2F` → `%2f`. For Unix socket URLs, the "host" is the percent-encoded socket path, and this casing change breaks socket adapters.
+
+The fix: use a regex to lowercase only non-percent-encoded characters, preserving the case of hex digits in `%XX` sequences.
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py
+
+```
+File /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py
+
+```
+File /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo/src/requests/models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### ✅ `bash`
+
+**Run target tests**
+
+$ docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest 'tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value]' 'tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value]' 'tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0]' 'tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1]' -xvs 2>&1"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] PASSED
+
+============================== 4 passed in 0.32s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 41s</sub>
+
+### 💬 Copilot
+
+All 4 tests pass. Let me also run the full test suite to make sure nothing is broken:
+
+---
+
+<sub>⏱️ 2m 23s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest tests/test_requests.py -x -q 2>&1 | tail -30"
+
+<details>
+<summary>26 lines</summary>
+
+```
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (42) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'int'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+336 passed, 1 skipped, 1 xfailed, 12 warnings in 39.23s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 27s</sub>
+
+### 💬 Copilot
+
+All 336 tests pass. Now the final diff:
+
+---
+
+<sub>⏱️ 2m 28s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo && git diff
+
+<details>
+<summary>27 lines</summary>
+
+```diff
+diff --git a/src/requests/models.py b/src/requests/models.py
+index 12052d4..0c51de5 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -6,6 +6,7 @@ This module contains the primary objects that power Requests.
+ """
+ 
+ import datetime
++import re
+ 
+ # Import encoding now, to avoid implicit import later.
+ # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+@@ -463,8 +464,15 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+             raise InvalidURL("URL has an invalid label.")
+ 
+         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+-        # the host sub-component is case-insensitive.
+-        host = host.lower()
++        # the host sub-component is case-insensitive. Use regex to preserve
++        # the case of hex digits in percent-encoded sequences (e.g. %2F must
++        # not become %2f, which would break non-standard schemes like
++        # http+unix:// that encode a socket path in the host component).
++        host = re.sub(
++            r"%[0-9A-Fa-f]{2}|[A-Z]",
++            lambda m: m.group(0) if m.group(0).startswith("%") else m.group(0).lower(),
++            host,
++        )
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ""
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 37s</sub>
+
+### 💬 Copilot
+
+**Root cause**: `host.lower()` in `prepare_url` was indiscriminately lowercasing the entire host string, including hex digits in percent-encoded sequences. For Unix socket URLs like `http+unix://%2Fvar%2Frun%2Fsocket/path`, the host component contains percent-encoded path separators (`%2F`), which got lowercased to `%2f`.
+
+**Fix**: Replace `host.lower()` with a regex substitution that lowercases only regular alphabetic characters while preserving the case of hex digits within `%XX` percent-encoded sequences.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

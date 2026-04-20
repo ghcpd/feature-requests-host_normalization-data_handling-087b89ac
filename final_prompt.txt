@@ -1,0 +1,59 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo  (read & edit files here)
+- Docker container: bugbash-e1ffaba5  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Unix socket URLs get corrupted after upgrading
+
+Hi, I just upgraded requests to the latest version and my application that connects to a Docker daemon via Unix sockets is completely broken.
+
+I'm using `requests-unixsocket` adapter with URLs like `http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json` and after the upgrade, the URL that gets sent is different from what I pass in. The percent-encoded slashes in the socket path are getting mangled somehow — the letters in the encoded characters are being changed to lowercase (like `%2F` becoming `%2f`).
+
+This might seem like a minor cosmetic thing but it's actually breaking my Unix socket connections because the adapter that handles `http+unix://` URLs relies on extracting the socket path from the URL, and the casing change is throwing off the comparison/lookup.
+
+I'm running Python 3.10 on Ubuntu 22.04. I haven't changed anything else in my environment — just did `pip install --upgrade requests` and suddenly my Docker API wrapper stopped working. My code looks roughly like:
+
+```python
+import requests
+session = requests.Session()
+# with unix socket adapter mounted
+resp = session.get('http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json')
+```
+
+The prepared request URL used to preserve the original casing of the percent-encoded characters but now it lowercases them. I checked and `%2F` and `%2f` should technically be equivalent in URLs, but the socket adapter doesn't seem to handle the lowercase version properly.
+
+Could this be related to some URL normalization change? Or maybe a new version of urllib3 is doing something different? I'm not sure where the conversion is happening. Everything was working fine before the upgrade.
+
+This is blocking my deployment — any help would be appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e1ffaba5 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e1ffaba5 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_claude-sonnet-4.6_7woo_o53/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
