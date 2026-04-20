@@ -1,0 +1,1141 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `db896678-af6b-4b94-a8ca-afe2fe67f288`  
+> - **Started:** 4/20/2026, 7:42:45 AM  
+> - **Duration:** 2m 53s  
+> - **Exported:** 4/20/2026, 7:45:38 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_b046fd65.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task details and repo context now so I can make the fix directly.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_b046fd65.txt.**
+
+/tmp/prompt_b046fd65.txt
+
+<details>
+<summary>60 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo  (read & edit files here)
+8. - Docker container: bugbash-b5be2bd8  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unix socket URLs get corrupted after upgrading
+12. 
+13. Hi, I just upgraded requests to the latest version and my application that connects to a Docker daemon via Unix sockets is completely broken.
+14. 
+15. I'm using `requests-unixsocket` adapter with URLs like `http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json` and after the upgrade, the URL that gets sent is different from what I pass in. The percent-encoded slashes in the socket path are getting mangled somehow — the letters in the encoded characters are being changed to lowercase (like `%2F` becoming `%2f`).
+16. 
+17. This might seem like a minor cosmetic thing but it's actually breaking my Unix socket connections because the adapter that handles `http+unix://` URLs relies on extracting the socket path from the URL, and the casing change is throwing off the comparison/lookup.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04. I haven't changed anything else in my environment — just did `pip install --upgrade requests` and suddenly my Docker API wrapper stopped working. My code looks roughly like:
+20. 
+21. ```python
+22. import requests
+23. session = requests.Session()
+24. # with unix socket adapter mounted
+25. resp = session.get('http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json')
+26. ```
+27. 
+28. The prepared request URL used to preserve the original casing of the percent-encoded characters but now it lowercases them. I checked and `%2F` and `%2f` should technically be equivalent in URLs, but the socket adapter doesn't seem to handle the lowercase version properly.
+29. 
+30. Could this be related to some URL normalization change? Or maybe a new version of urllib3 is doing something different? I'm not sure where the conversion is happening. Everything was working fine before the upgrade.
+31. 
+32. This is blocking my deployment — any help would be appreciated!
+33. 
+34. ## Setup (if needed)
+35. ```bash
+36. docker exec bugbash-b5be2bd8 bash -c "cd /repo && pip install -e ."
+37. ```
+38. 
+39. ## Testing
+40. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo are immediately visible
+41. in the container. No sync step is needed.
+42. ```bash
+43. docker exec bugbash-b5be2bd8 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+44. ```
+45. 
+46. ## Workflow
+47. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo.
+48.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo.
+51. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+52.    docker exec bugbash-b5be2bd8 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs"
+53. 5. **Iterate** until all tests pass.
+54. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo && git diff` to output the final patch.
+55. 
+56. IMPORTANT:
+57. - Only modify files necessary to fix the bug.
+58. - Do NOT refactor or change unrelated code.
+59. - Ensure ALL existing tests still pass.
+60.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `bash`
+
+**Check git status and container image**
+
+$ git --no-pager status --short && echo '---' && python3 - <<'PY'
+import os
+print(os.environ.get('DEPS_IMAGE',''))
+PY
+
+<details>
+<summary>9 lines</summary>
+
+```
+?? final_prompt.txt
+---
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### 💬 Copilot
+
+I found the issue area; now I’m tracing where URL normalization is mutating the Unix-socket form.
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `sql`
+
+**Track fix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track fix todo",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('fix-unix-url-normalization', 'Fix unix URL normalization', 'Preserve percent-encoding case and data for nonstandard schemes like http+unix during request preparation.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "prepare_url|requote_uri|parse_url|urlunparse|normalize",
+  "path": "/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>45 lines</summary>
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:22:from urllib3.util import make_headers, parse_url
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:48:    urlunparse,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:647:def requote_uri(uri):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:1010:    parsed = parse_url(url)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:1016:    # maintained with parse_url for backwards compatibility.
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:1022:        # parse_url doesn't provide the netloc with auth
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:1030:    return urlunparse((scheme, netloc, path, "", query, fragment))
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py:1093:    return urlunparse((scheme, netloc, path, params, query, ""))
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/compat.py:33:    for lib in ("chardet", "charset_normalizer"):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/compat.py:91:    urlunparse,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:14:    import charset_normalizer
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:16:    charset_normalizer = None
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:81:    charset_normalizer_info = {"version": None}
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:83:    if charset_normalizer:
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:84:        charset_normalizer_info = {"version": charset_normalizer.__version__}
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:112:        "using_charset_normalizer": chardet is None,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py:116:        "charset_normalizer": charset_normalizer_info,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:48:    from charset_normalizer import __version__ as charset_normalizer_version
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:50:    charset_normalizer_version = None
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:58:def check_compatibility(urllib3_version, chardet_version, charset_normalizer_version):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:74:    # Check charset_normalizer for compatibility.
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:80:    elif charset_normalizer_version:
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:81:        major, minor, patch = charset_normalizer_version.split(".")[:3]
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:83:        # charset_normalizer >= 2.0.0 < 4.0.0
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:88:            "(chardet or charset_normalizer).",
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:110:        urllib3.__version__, chardet_version, charset_normalizer_version
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py:115:        f"({chardet_version})/charset_normalizer ({charset_normalizer_version}) "
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/adapters.py:30:from urllib3.util import parse_url
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/adapters.py:455:            proxy_url = parse_url(proxy)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/adapters.py:498:            proxy_url = parse_url(proxy)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/sessions.py:48:    requote_uri,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/sessions.py:215:                url = urljoin(resp.url, requote_uri(url))
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/sessions.py:217:                url = requote_uri(url)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:25:from urllib3.util import parse_url
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:39:    urlunparse,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:68:    requote_uri,
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:374:        self.prepare_url(url, params)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:416:    def prepare_url(self, url, params):
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:440:            scheme, auth, host, port, path, query, fragment = parse_url(url)
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:491:        url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:808:        """The apparent encoding, provided by the charset_normalizer or chardet libraries."""
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:936:        ``charset_normalizer`` or ``chardet``.
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py:998:                # charset_normalizer to make a best guess).
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/cookies.py:15:from .compat import Morsel, MutableMapping, cookielib, urlparse, urlunparse
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/cookies.py:58:        return urlunparse(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo
+
+<details>
+<summary>18 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/hooks.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/packages.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/compat.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/help.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/auth.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/_internal_utils.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__init__.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/adapters.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/sessions.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/structures.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/__version__.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/cookies.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/exceptions.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/api.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/certs.py
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/status_codes.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py (lines 400-520)
+
+<details>
+<summary>121 lines</summary>
+
+```
+400.     def prepare_method(self, method):
+401.         """Prepares the given HTTP method."""
+402.         self.method = method
+403.         if self.method is not None:
+404.             self.method = to_native_string(self.method.upper())
+405. 
+406.     @staticmethod
+407.     def _get_idna_encoded_host(host):
+408.         import idna
+409. 
+410.         try:
+411.             host = idna.encode(host, uts46=True).decode("utf-8")
+412.         except idna.IDNAError:
+413.             raise UnicodeError
+414.         return host
+415. 
+416.     def prepare_url(self, url, params):
+417.         """Prepares the given HTTP URL."""
+418.         #: Accept objects that have string representations.
+419.         #: We're unable to blindly call unicode/str functions
+420.         #: as this will include the bytestring indicator (b'')
+421.         #: on python 3.x.
+422.         #: https://github.com/psf/requests/pull/2238
+423.         if isinstance(url, bytes):
+424.             url = url.decode("utf8")
+425.         else:
+426.             url = str(url)
+427. 
+428.         # Remove leading whitespaces from url
+429.         url = url.lstrip()
+430. 
+431.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+432.         # `data` etc to work around exceptions from `url_parse`, which
+433.         # handles RFC 3986 only.
+434.         if ":" in url and not url.lower().startswith("http"):
+435.             self.url = url
+436.             return
+437. 
+438.         # Support for unicode domain names and paths.
+439.         try:
+440.             scheme, auth, host, port, path, query, fragment = parse_url(url)
+441.         except LocationParseError as e:
+442.             raise InvalidURL(*e.args)
+443. 
+444.         if not scheme:
+445.             raise MissingSchema(
+446.                 f"Invalid URL {url!r}: No scheme supplied. "
+447.                 f"Perhaps you meant https://{url}?"
+448.             )
+449. 
+450.         if not host:
+451.             raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+452. 
+453.         # In general, we want to try IDNA encoding the hostname if the string contains
+454.         # non-ASCII characters. This allows users to automatically get the correct IDNA
+455.         # behaviour. For strings containing only ASCII characters, we need to also verify
+456.         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+457.         if not unicode_is_ascii(host):
+458.             try:
+459.                 host = self._get_idna_encoded_host(host)
+460.             except UnicodeError:
+461.                 raise InvalidURL("URL has an invalid label.")
+462.         elif host.startswith(("*", ".")):
+463.             raise InvalidURL("URL has an invalid label.")
+464. 
+465.         # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+466.         # the host sub-component is case-insensitive.
+467.         host = host.lower()
+468. 
+469.         # Carefully reconstruct the network location
+470.         netloc = auth or ""
+471.         if netloc:
+472.             netloc += "@"
+473.         netloc += host
+474.         if port:
+475.             netloc += f":{port}"
+476. 
+477.         # Bare domains aren't valid URLs.
+478.         if not path:
+479.             path = "/"
+480. 
+481.         if isinstance(params, (str, bytes)):
+482.             params = to_native_string(params)
+483. 
+484.         enc_params = self._encode_params(params)
+485.         if enc_params:
+486.             if query:
+487.                 query = f"{query}&{enc_params}"
+488.             else:
+489.                 query = enc_params
+490. 
+491.         url = requote_uri(urlunparse([scheme, netloc, path, None, query, fragment]))
+492.         self.url = url
+493. 
+494.     def prepare_headers(self, headers):
+495.         """Prepares the given HTTP headers."""
+496. 
+497.         self.headers = CaseInsensitiveDict()
+498.         if headers:
+499.             for header in headers.items():
+500.                 # Raise exception on invalid header value.
+501.                 check_header_validity(header)
+502.                 name, value = header
+503.                 self.headers[to_native_string(name)] = value
+504. 
+505.     def prepare_body(self, data, files, json=None):
+506.         """Prepares the given HTTP body data."""
+507. 
+508.         # Check if file, fo, generator, iterator.
+509.         # If not, run through normal process.
+510. 
+511.         # Nottin' on you.
+512.         body = None
+513.         content_type = None
+514. 
+515.         if not data and json is not None:
+516.             # urllib3 requires a bytes-like body. Python 2's json.dumps
+517.             # provides this natively, but Python 3 gives a Unicode string.
+518.             # Include charset in Content-Type per RFC 8259 since we
+519.             # explicitly encode the body as UTF-8.
+520.             content_type = format_content_type(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py (lines 620-720)
+
+<details>
+<summary>101 lines</summary>
+
+```
+620. )
+621. 
+622. 
+623. def unquote_unreserved(uri):
+624.     """Un-escape any percent-escape sequences in a URI that are unreserved
+625.     characters. This leaves all reserved, illegal and non-ASCII bytes encoded.
+626. 
+627.     :rtype: str
+628.     """
+629.     parts = uri.split("%")
+630.     for i in range(1, len(parts)):
+631.         h = parts[i][0:2]
+632.         if len(h) == 2 and h.isalnum():
+633.             try:
+634.                 c = chr(int(h, 16))
+635.             except ValueError:
+636.                 raise InvalidURL(f"Invalid percent-escape sequence: '{h}'")
+637. 
+638.             if c in UNRESERVED_SET:
+639.                 parts[i] = c + parts[i][2:]
+640.             else:
+641.                 parts[i] = f"%{parts[i]}"
+642.         else:
+643.             parts[i] = f"%{parts[i]}"
+644.     return "".join(parts)
+645. 
+646. 
+647. def requote_uri(uri):
+648.     """Re-quote the given URI.
+649. 
+650.     This function passes the given URI through an unquote/quote cycle to
+651.     ensure that it is fully and consistently quoted.
+652. 
+653.     :rtype: str
+654.     """
+655.     safe_with_percent = "!#$%&'()*+,/:;=?@[]~"
+656.     safe_without_percent = "!#$&'()*+,/:;=?@[]~"
+657.     try:
+658.         # Unquote only the unreserved characters
+659.         # Then quote only illegal characters (do not quote reserved,
+660.         # unreserved, or '%')
+661.         return quote(unquote_unreserved(uri), safe=safe_with_percent)
+662.     except InvalidURL:
+663.         # We couldn't unquote the given URI, so let's try quoting it, but
+664.         # there may be unquoted '%'s in the URI. We need to make sure they're
+665.         # properly quoted so they do not cause issues elsewhere.
+666.         return quote(uri, safe=safe_without_percent)
+667. 
+668. 
+669. def address_in_network(ip, net):
+670.     """This function allows you to check if an IP belongs to a network subnet
+671. 
+672.     Example: returns True if ip = 192.168.1.1 and net = 192.168.1.0/24
+673.              returns False if ip = 192.168.1.1 and net = 192.168.100.0/24
+674. 
+675.     :rtype: bool
+676.     """
+677.     ipaddr = struct.unpack("=L", socket.inet_aton(ip))[0]
+678.     netaddr, bits = net.split("/")
+679.     netmask = struct.unpack("=L", socket.inet_aton(dotted_netmask(int(bits))))[0]
+680.     network = struct.unpack("=L", socket.inet_aton(netaddr))[0] & netmask
+681.     return (ipaddr & netmask) == (network & netmask)
+682. 
+683. 
+684. def dotted_netmask(mask):
+685.     """Converts mask from /xx format to xxx.xxx.xxx.xxx
+686. 
+687.     Example: if mask is 24 function returns 255.255.255.0
+688. 
+689.     :rtype: str
+690.     """
+691.     bits = 0xFFFFFFFF ^ (1 << 32 - mask) - 1
+692.     return socket.inet_ntoa(struct.pack(">I", bits))
+693. 
+694. 
+695. def is_ipv4_address(string_ip):
+696.     """
+697.     :rtype: bool
+698.     """
+699.     try:
+700.         socket.inet_aton(string_ip)
+701.     except OSError:
+702.         return False
+703.     return True
+704. 
+705. 
+706. def is_valid_cidr(string_network):
+707.     """
+708.     Very simple check of the cidr format in no_proxy variable.
+709. 
+710.     :rtype: bool
+711.     """
+712.     if string_network.count("/") == 1:
+713.         try:
+714.             mask = int(string_network.split("/")[1])
+715.         except ValueError:
+716.             return False
+717. 
+718.         if mask < 1 or mask > 32:
+719.             return False
+720.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/utils.py (lines 980-1045)
+
+<details>
+<summary>66 lines</summary>
+
+```
+980.     if sample in (codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE):
+981.         return "utf-32"  # BOM included
+982.     if sample[:3] == codecs.BOM_UTF8:
+983.         return "utf-8-sig"  # BOM included, MS style (discouraged)
+984.     if sample[:2] in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE):
+985.         return "utf-16"  # BOM included
+986.     nullcount = sample.count(_null)
+987.     if nullcount == 0:
+988.         return "utf-8"
+989.     if nullcount == 2:
+990.         if sample[::2] == _null2:  # 1st and 3rd are null
+991.             return "utf-16-be"
+992.         if sample[1::2] == _null2:  # 2nd and 4th are null
+993.             return "utf-16-le"
+994.         # Did not detect 2 valid UTF-16 ascii-range characters
+995.     if nullcount == 3:
+996.         if sample[:3] == _null3:
+997.             return "utf-32-be"
+998.         if sample[1:] == _null3:
+999.             return "utf-32-le"
+1000.         # Did not detect a valid UTF-32 ascii-range character
+1001.     return None
+1002. 
+1003. 
+1004. def prepend_scheme_if_needed(url, new_scheme):
+1005.     """Given a URL that may or may not have a scheme, prepend the given scheme.
+1006.     Does not replace a present scheme with the one provided as an argument.
+1007. 
+1008.     :rtype: str
+1009.     """
+1010.     parsed = parse_url(url)
+1011.     scheme, auth, host, port, path, query, fragment = parsed
+1012. 
+1013.     # A defect in urlparse determines that there isn't a netloc present in some
+1014.     # urls. We previously assumed parsing was overly cautious, and swapped the
+1015.     # netloc and path. Due to a lack of tests on the original defect, this is
+1016.     # maintained with parse_url for backwards compatibility.
+1017.     netloc = parsed.netloc
+1018.     if not netloc:
+1019.         netloc, path = path, netloc
+1020. 
+1021.     if auth:
+1022.         # parse_url doesn't provide the netloc with auth
+1023.         # so we'll add it ourselves.
+1024.         netloc = "@".join([auth, netloc])
+1025.     if scheme is None:
+1026.         scheme = new_scheme
+1027.     if path is None:
+1028.         path = ""
+1029. 
+1030.     return urlunparse((scheme, netloc, path, "", query, fragment))
+1031. 
+1032. 
+1033. def get_auth_from_url(url):
+1034.     """Given a url with authentication components, extract them into a tuple of
+1035.     username,password.
+1036. 
+1037.     :rtype: (str,str)
+1038.     """
+1039.     parsed = urlparse(url)
+1040. 
+1041.     try:
+1042.         auth = (unquote(parsed.username), unquote(parsed.password))
+1043.     except (AttributeError, TypeError):
+1044.         auth = ("", "")
+1045.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `bash`
+
+**Reproduce URL mutation in container**
+
+$ docker exec bugbash-b5be2bd8 bash -lc 'cd /repo && python3 - <<"PY"
+from requests import Request, Session
+from requests.models import PreparedRequest
+
+url = "http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json"
+req = PreparedRequest()
+req.prepare_url(url, None)
+print(req.url)
+PY'
+
+```
+http+unix://%2fvar%2frun%2fdocker.sock/v1.40/containers/json
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The root cause is confirmed: `PreparedRequest.prepare_url()` is lowercasing the entire host field, including `%2F` in `http+unix://...` socket URLs.
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. """
+2. requests.models
+3. ~~~~~~~~~~~~~~~
+4. 
+5. This module contains the primary objects that power Requests.
+6. """
+7. 
+8. import datetime
+9. 
+10. # Import encoding now, to avoid implicit import later.
+11. # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+12. # such as in Embedded Python. See https://github.com/psf/requests/issues/3578.
+13. import encodings.idna  # noqa: F401
+14. from io import UnsupportedOperation
+15. 
+16. from urllib3.exceptions import (
+17.     DecodeError,
+18.     LocationParseError,
+19.     ProtocolError,
+20.     ReadTimeoutError,
+21.     SSLError,
+22. )
+23. from urllib3.fields import RequestField
+24. from urllib3.filepost import encode_multipart_formdata
+25. from urllib3.util import parse_url
+26. 
+27. from ._internal_utils import to_native_string, unicode_is_ascii
+28. from .auth import HTTPBasicAuth
+29. from .compat import (
+30.     Callable,
+31.     JSONDecodeError,
+32.     Mapping,
+33.     basestring,
+34.     builtin_str,
+35.     chardet,
+36.     cookielib,
+37.     urlencode,
+38.     urlsplit,
+39.     urlunparse,
+40. )
+41. from .compat import json as complexjson
+42. from .cookies import _copy_cookie_jar, cookiejar_from_dict, get_cookie_header
+43. from .exceptions import (
+44.     ChunkedEncodingError,
+45.     ConnectionError,
+46.     ContentDecodingError,
+47.     HTTPError,
+48.     InvalidJSONError,
+49.     InvalidURL,
+50.     MissingSchema,
+51.     StreamConsumedError,
+52. )
+53. from .exceptions import JSONDecodeError as RequestsJSONDecodeError
+54. from .exceptions import SSLError as RequestsSSLError
+55. from .hooks import default_hooks
+56. from .status_codes import codes
+57. from .structures import CaseInsensitiveDict
+58. from .utils import (
+59.     check_header_validity,
+60.     coerce_param_value,
+61.     format_content_type,
+62.     get_auth_from_url,
+63.     get_encoding_from_headers,
+64.     guess_filename,
+65.     guess_json_utf,
+66.     iter_slices,
+67.     parse_header_links,
+68.     requote_uri,
+69.     stream_decode_response_unicode,
+70.     super_len,
+71.     to_key_val_list,
+72. )
+73. 
+74. #: The set of HTTP status codes that indicate an automatically
+75. #: processable redirect.
+76. REDIRECT_STATI = (
+77.     codes.moved,  # 301
+78.     codes.found,  # 302
+79.     codes.other,  # 303
+80.     codes.temporary_redirect,  # 307
+81.     codes.permanent_redirect,  # 308
+82. )
+83. 
+84. DEFAULT_REDIRECT_LIMIT = 30
+85. CONTENT_CHUNK_SIZE = 10 * 1024
+86. ITER_CHUNK_SIZE = 512
+87. 
+88. 
+89. class RequestEncodingMixin:
+90.     @property
+91.     def path_url(self):
+92.         """Build the path URL to use."""
+93. 
+94.         url = []
+95. 
+96.         p = urlsplit(self.url)
+97. 
+98.         path = p.path
+99.         if not path:
+100.             path = "/"
+101. 
+102.         url.append(path)
+103. 
+104.         query = p.query
+105.         if query:
+106.             url.append("?")
+107.             url.append(query)
+108. 
+109.         return "".join(url)
+110. 
+111.     @staticmethod
+112.     def _encode_params(data):
+113.         """Encode parameters in a piece of data.
+114. 
+115.         Will successfully encode parameters when passed as a dict or a list of
+116.         2-tuples. Order is retained if data is a list of 2-tuples but arbitrary
+117.         if parameters are supplied as a dict.
+118.         """
+119. 
+120.         if isinstance(data, (str, bytes)):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Inspect parse_url behavior**
+
+$ docker exec bugbash-b5be2bd8 bash -lc 'cd /repo && python3 - <<"PY"
+from urllib3.util import parse_url
+u = "http+unix://%2Fvar%2Frun%2Fdocker.sock/v1.40/containers/json"
+p = parse_url(u)
+print('scheme=', p.scheme)
+print('host=', p.host)
+print('netloc=', p.netloc)
+print('path=', p.path)
+PY'
+
+```
+File "<stdin>", line 4
+    print(scheme=, p.scheme)
+                 ^
+SyntaxError: invalid syntax
+<exited with exit code 1>
+```
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### 💬 Copilot
+
+I’ve isolated the mutation and am running the focused regression set before applying the surgical fix.
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `bash`
+
+**Run targeted URL tests in container**
+
+$ docker exec bugbash-b5be2bd8 bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs'
+
+<details>
+<summary>58 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] FAILED
+
+=================================== FAILURES ===================================
+_ TestPreparingURLs.test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] _
+
+self = <tests.test_requests.TestPreparingURLs object at 0x7621aafb3070>
+input = b'http+unix://%2Fvar%2Frun%2Fsocket/path', params = {'key': 'value'}
+expected = 'http+unix://%2Fvar%2Frun%2Fsocket/path?key=value'
+
+    @pytest.mark.parametrize(
+        "input, params, expected",
+        (
+            (
+                b"http+unix://%2Fvar%2Frun%2Fsocket/path",
+                {"key": "value"},
+                "http+unix://%2Fvar%2Frun%2Fsocket/path?key=value",
+            ),
+            (
+                "http+unix://%2Fvar%2Frun%2Fsocket/path",
+                {"key": "value"},
+                "http+unix://%2Fvar%2Frun%2Fsocket/path?key=value",
+            ),
+            (
+                b"mailto:user@example.org",
+                {"key": "value"},
+                "mailto:user@example.org",
+            ),
+            (
+                "mailto:user@example.org",
+                {"key": "value"},
+                "mailto:user@example.org",
+            ),
+        ),
+    )
+    def test_parameters_for_nonstandard_schemes(self, input, params, expected):
+        """
+        Setting parameters for nonstandard schemes is allowed if those schemes
+        begin with "http", and is forbidden otherwise.
+        """
+        r = requests.Request("GET", url=input, params=params)
+        p = r.prepare()
+>       assert p.url == expected
+E       AssertionError: assert 'http+unix://...ath?key=value' == 'http+unix://...ath?key=value'
+E         
+E         - http+unix://%2Fvar%2Frun%2Fsocket/path?key=value
+E         ?               ^     ^     ^
+E         + http+unix://%2fvar%2frun%2fsocket/path?key=value
+E         ?               ^     ^     ^
+
+tests/test_requests.py:2850: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.43s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 35s</sub>
+
+### 💬 Copilot
+
+I’m patching the host normalization so it still lowercases real hostnames but leaves `%XX` escapes intact for custom adapters.
+
+---
+
+<sub>⏱️ 1m 35s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py\n@@\n-import datetime\n+import datetime\n+import re\n@@\n     @staticmethod\n     def _get_idna_encoded_host(host):\n         import idna\n \n         try:\n@@\n             raise UnicodeError\n         return host\n+\n+    @staticmethod\n+    def _normalize_host(host):\n+        \"\"\"Lowercase a host name while preserving percent-escape casing.\"\"\"\n+        return \"\".join(\n+            part.lower() if not part.startswith(\"%\") else part\n+            for part in re.split(r\"(%[A-Fa-f0-9]{2})\", host)\n+        )\n@@\n-        # Normalize host to lowercase per RFC 3986 Section 3.2.2:\n-        # the host sub-component is case-insensitive.\n-        host = host.lower()\n+        # Normalize the hostname to lowercase per RFC 3986 Section 3.2.2.\n+        # Preserve percent-escape casing so nonstandard schemes such as\n+        # http+unix://%2Fpath keep their adapter-visible socket path intact.\n+        host = self._normalize_host(host)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo/src/requests/models.py
+```
+
+
+---
+
+<sub>⏱️ 1m 43s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m validating against the exact regression cases and the broader URL-prep area now.
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `bash`
+
+**Run targeted and URL-prep tests**
+
+$ docker exec bugbash-b5be2bd8 bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] -xvs && python3 -m pytest tests/test_requests.py::TestPreparingURLs -q'
+
+<details>
+<summary>23 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 4 items
+
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params0-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_parameters_for_nonstandard_schemes[http+unix://%2Fvar%2Frun%2Fsocket/path-params1-http+unix://%2Fvar%2Frun%2Fsocket/path?key=value] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~0] PASSED
+tests/test_requests.py::TestPreparingURLs::test_url_mutation[http+unix://%2Fvar%2Frun%2Fsocket/path%7E-http+unix://%2Fvar%2Frun%2Fsocket/path~1] PASSED
+
+============================== 4 passed in 0.04s ===============================
+..................................                                       [100%]
+=============================== warnings summary ===============================
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+34 passed, 4 warnings in 8.09s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### 💬 Copilot
+
+The regression is resolved; I’m doing one last broader pass and capturing the final patch.
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### ✅ `sql`
+
+**Close fix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Close fix todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-unix-url-normalization';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 2m 45s</sub>
+
+### ✅ `bash`
+
+**Run broader requests tests and show diff**
+
+$ cd /tmp/bugbash_feature-requests-host_normalization-data_handling-087b89ac_goldeneye_3f8bxvom/repo && docker exec bugbash-b5be2bd8 bash -lc 'cd /repo && python3 -m pytest tests/test_requests.py -q' && echo '---DIFF---' && git --no-pager diff -- src/requests/models.py
+
+<details>
+<summary>70 lines</summary>
+
+```diff
+........................................................................ [ 21%]
+.................................................spytest-httpbin server hit an exception serving request: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1017)
+attempting to ignore so the rest of the tests can run
+...................... [ 42%]
+........................................................................ [ 63%]
+.......................x................................................ [ 85%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (42) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+tests/test_requests.py::TestRequests::test_set_basicauth[42-42]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'int'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:36: DeprecationWarning: Non-string usernames will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (None) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+tests/test_requests.py::TestRequests::test_set_basicauth[None-None]
+  /repo/src/requests/auth.py:46: DeprecationWarning: Non-string passwords will no longer be supported in Requests 3.0.0. Please convert the object you've passed in (<class 'NoneType'>) to a string or bytes object in the near future to avoid problems.
+    warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+336 passed, 1 skipped, 1 xfailed, 12 warnings in 39.28s
+---DIFF---
+diff --git a/src/requests/models.py b/src/requests/models.py
+index 12052d4..71e3e7d 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -6,6 +6,7 @@ This module contains the primary objects that power Requests.
+ """
+ 
+ import datetime
++import re
+ 
+ # Import encoding now, to avoid implicit import later.
+ # Implicit import within threads may cause LookupError when standard library is in a ZIP,
+@@ -413,6 +414,14 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+             raise UnicodeError
+         return host
+ 
++    @staticmethod
++    def _normalize_host(host):
++        """Lowercase a host name while preserving percent-escape casing."""
++        return "".join(
++            part.lower() if not part.startswith("%") else part
++            for part in re.split(r"(%[A-Fa-f0-9]{2})", host)
++        )
++
+     def prepare_url(self, url, params):
+         """Prepares the given HTTP URL."""
+         #: Accept objects that have string representations.
+@@ -462,9 +471,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+         elif host.startswith(("*", ".")):
+             raise InvalidURL("URL has an invalid label.")
+ 
+-        # Normalize host to lowercase per RFC 3986 Section 3.2.2:
+-        # the host sub-component is case-insensitive.
+-        host = host.lower()
++        # Normalize the hostname to lowercase per RFC 3986 Section 3.2.2.
++        # Preserve percent-escape casing so nonstandard schemes such as
++        # http+unix://%2Fpath keep their adapter-visible socket path intact.
++        host = self._normalize_host(host)
+ 
+         # Carefully reconstruct the network location
+         netloc = auth or ""
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 52s</sub>
+
+### 💬 Copilot
+
+**Fixed:** `PreparedRequest.prepare_url()` now lowercases actual hostnames without mutating percent-encoded sequences, so `http+unix://%2Fvar%2Frun%2Fdocker.sock/...` stays adapter-safe instead of being rewritten to `%2f...`. The change is limited to `src/requests/models.py`, and the URL-preparation regressions now pass along with the broader `tests/test_requests.py` suite.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
